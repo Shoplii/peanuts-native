@@ -2058,7 +2058,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     /** Gamepads and joysticks only: a keyboard with arrow keys (SOURCE_DPAD) gets a player from its first pad key, if it ever sends one (PadOrder.active) */
     private static boolean gamepadLike(InputDevice d) {
-        return d != null && !d.isVirtual() && (d.supportsSource(InputDevice.SOURCE_GAMEPAD) || d.supportsSource(InputDevice.SOURCE_JOYSTICK));
+        if (d == null || d.isVirtual() || !(d.supportsSource(InputDevice.SOURCE_GAMEPAD) || d.supportsSource(InputDevice.SOURCE_JOYSTICK))) return false;
+        if (dev.peanuts.controllers.PadKind.isGhostName(d.getName())) return false;
+        boolean hasX = d.getMotionRange(MotionEvent.AXIS_X, InputDevice.SOURCE_JOYSTICK) != null || d.getMotionRange(MotionEvent.AXIS_X) != null;
+        boolean hasY = d.getMotionRange(MotionEvent.AXIS_Y, InputDevice.SOURCE_JOYSTICK) != null || d.getMotionRange(MotionEvent.AXIS_Y) != null;
+        return hasX && hasY || dev.peanuts.controllers.PadKind.isBuiltInOwn(d.getVendorId(), d.getName());
     }
     /** What PadOrder ranks a device by: external, gamepad buttons with a stick, a vendor ID; never its name */
     private static PadOrder.Pad pad(InputDevice d) {

@@ -52,12 +52,12 @@ final class PadOrder {
     static final int AYN = 0x2020;   // the AYN Thor's own "Odin Controller" is a USB device that says it is external
 
     /** The handheld's own controls: a built-in gamepad with buttons, a stick and a vendor ID, or AYN's own (not a controller AYN's mapping service sent on) */
-    static boolean own(Pad p) { return p.full && p.vendor != 0 && (!p.external || p.vendor == AYN && dev.peanuts.controllers.PadKind.aynOwn(p.name)); }
+    static boolean own(Pad p) { return p.full && (!p.external && p.vendor != 0 || dev.peanuts.controllers.PadKind.isBuiltInOwn(p.vendor, p.name)); }
 
     /** tv: the game is on a TV or monitor, or one is connected */
     static int rank(Pad p, String chosen, boolean tv) {
         if (chosen != null && !chosen.isEmpty() && chosen.equals(p.key)) return CHOSEN;
-        if (own(p)) return tv ? BUILT_IN : OWN;
+        if (own(p)) return BUILT_IN;   // AutoPad: RP5 built-in is always lowest priority behind external controllers
         if (p.external) return p.full ? CONTROLLER : EXTERNAL;
         return OTHER;
     }
@@ -123,7 +123,7 @@ final class PadOrder {
      *  connected: there is nothing else to play with, and the on-screen controls stay hidden as before; the first controller then takes it (forFirstController) */
     boolean connected(Pad p) {
         if (pads.containsKey(p.id) && playing.contains(p.id)) return true;
-        boolean first = tv && rank(p, chosen, tv) == CONTROLLER && !controller();
+        boolean first = rank(p, chosen, tv) == CONTROLLER && !controller();
         pads.put(p.id, p);
         if (first) forFirstController();
         return (atConnect(p, chosen, tv) || p.external && rank(p, chosen, tv) == BUILT_IN && !controller()) && join(p, false);

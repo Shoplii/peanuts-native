@@ -25,9 +25,12 @@ public enum PadKind {
      * controller's name, so a friend's Xbox controller arrives as "Xbox Wireless Controller" from AYN. Only the name tells them apart.
      */
     public static boolean aynOwn(String name) { return name != null && name.trim().toLowerCase(Locale.ROOT).startsWith("odin"); }
+    public static boolean retroidOwn(String name) { if (name == null) return false; String n = name.trim().toLowerCase(Locale.ROOT); return n.contains("retroid") || n.contains("rp5"); }
+    public static boolean isBuiltInOwn(int vendor, String name) { return vendor == AYN && aynOwn(name) || retroidOwn(name); }
+    public static boolean isGhostName(String name) { if (name == null) return false; String n = name.toLowerCase(Locale.ROOT); return n.contains("consumer") || n.contains("system control") || n.contains("wireless radio") || n.contains("uinput-fpc") || n.contains("fingerprint") || n.contains("touchscreen") || n.contains("headset") || n.contains("mouse"); }
 
     public static PadKind of(int vendor, int product, String name, boolean external) {
-        if (!external || vendor == AYN && aynOwn(name)) return HANDHELD;
+        if (!external || isBuiltInOwn(vendor, name)) return HANDHELD;
         switch (vendor) {
             case MICROSOFT:
                 if (in(product, 0x028e, 0x028f, 0x0291, 0x0719)) return XBOX_360;

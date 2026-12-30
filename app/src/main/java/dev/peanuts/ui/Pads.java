@@ -34,7 +34,9 @@ public final class Pads {
         for (int id : im.getInputDeviceIds()) {
             InputDevice d = InputDevice.getDevice(id);
             if (d == null || d.isVirtual() || !(d.supportsSource(InputDevice.SOURCE_GAMEPAD) || d.supportsSource(InputDevice.SOURCE_JOYSTICK))) continue;
-            if (d.isExternal()) return d;
+            if (dev.peanuts.controllers.PadKind.isGhostName(d.getName())) continue;
+            if (d.getMotionRange(android.view.MotionEvent.AXIS_X) == null || d.getMotionRange(android.view.MotionEvent.AXIS_Y) == null) continue;
+            if (d.isExternal() && !dev.peanuts.controllers.PadKind.isBuiltInOwn(d.getVendorId(), d.getName())) return d;
             if (built == null) built = d;
         }
         return built;

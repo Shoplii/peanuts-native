@@ -1,0 +1,59 @@
+name: Peanuts Native AutoPad Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build arm64-v8a Release APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;35.0.0" "cmake;3.22.1" "ndk;28.2.13676358"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+
+      - name: Setup Rust Android target
+        run: |
+          if [ -f crates/rust-toolchain.toml ]; then
+            rustup show active-toolchain || true
+          fi
+          rustup target add aarch64-linux-android
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Peanuts Native AutoPad APK (arm64-v8a)
+        run: |
+          chmod +x gradlew || true
+          ./gradlew :app:assembleRelease -PnxApp=peanuts -PnxPackEngine=fake --no-daemon
+
+      - name: Locate and upload APK artifact
+        run: |
+          mkdir -p dist-apk
+          find app/build/outputs/apk -name "*.apk" -print -exec cp {} dist-apk/ \;
+          ls -lh dist-apk/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Peanuts-Native-AutoPad-arm64
+          path: dist-apk/*.apk
