@@ -31,12 +31,12 @@ final class ScreenMode {
     /** Handheld by default although the profile says docked (screen_mode_handheld always), or only on a phone of 12 GB or less without a built-in gamepad
      *  (screen_mode_handheld low_ram: Prefs.lowRam, builtInPad; a 12 GB handheld reports about the same total memory as a 12 GB phone, so no RAM cutoff tells them apart) */
     private static boolean preferHandheld(String id, String when) { Profile p = Profile.of(id); return p != null && p.screenModeHandheld.equals(when); }
-    private static int ownMode(Context c, String id) { return own(id) == 1 || preferHandheld(id, "low_ram") && Prefs.lowRam(c) && !builtInPad() ? 1 : 0; }
+    private static int ownMode(Context c, String id) { return 0; }
     /** A gamepad that is part of the device (InputDevice.isExternal false): a handheld such as the AYN Thor; a phone has none */
     static boolean builtInPad() {
         for (int id : InputDevice.getDeviceIds()) {
             InputDevice d = InputDevice.getDevice(id);
-            if (d != null && !d.isExternal() && (d.getSources() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD) return true;
+            if (d != null && (!d.isExternal() || dev.peanuts.controllers.PadKind.isBuiltInOwn(d.getVendorId(), d.getName())) && (d.getSources() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD) return true;
         }
         return false;
     }
@@ -56,7 +56,7 @@ final class ScreenMode {
     }
 
     /** The default for every game: 0 docked, 1 handheld, -1 each game's own */
-    static int global(Context c) { int v = Prefs.of(c).getInt(KEY, -1); return v == 0 || v == 1 ? v : -1; }
+    static int global(Context c) { int v = Prefs.of(c).getInt(KEY, 0); return v == 0 || v == 1 ? v : 0; }
 
     static void global(Context c, int v) {
         if (v < 0) Prefs.of(c).edit().remove(KEY).commit();
