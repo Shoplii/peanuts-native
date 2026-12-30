@@ -55,6 +55,7 @@ jobs:
         run: |
           STAGE_WORK="$RUNNER_TEMP/pn-pack-work"
           zsh packer/android/build.sh "$STAGE_WORK" all
+          sh engine/peanuts/pack_worker/build.sh "$STAGE_WORK/stage" "$STAGE_WORK/py/prefix/include/python3.14"
           echo "NX_PACK_STAGE=$STAGE_WORK/stage" >> "$GITHUB_ENV"
 
       - name: Setup Gradle
