@@ -42,6 +42,9 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Fetch large tables
+        run: if [ -f scripts/tables.py ]; then python3 scripts/tables.py get; fi
+
       - name: Build Peanuts Native AutoPad APK (arm64-v8a)
         run: |
           cd app
