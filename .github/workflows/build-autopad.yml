@@ -10,9 +10,9 @@ permissions:
 
 jobs:
   build:
-    name: Build arm64-v8a Release APK
+    name: Build Full All-in-One arm64-v8a Release APK
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
 
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +24,16 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
       - uses: android-actions/setup-android@v4
+
+      - name: Install build dependencies (zsh, ninja)
+        run: |
+          sudo apt-get -qq update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends zsh ninja-build
 
       - name: Install Android SDK components
         run: |
@@ -39,17 +48,23 @@ jobs:
           fi
           rustup target add aarch64-linux-android
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
       - name: Fetch large tables
         run: if [ -f scripts/tables.py ]; then python3 scripts/tables.py get; fi
 
-      - name: Build Peanuts Native AutoPad APK (arm64-v8a)
+      - name: Build native on-device packer stage (CPython, Capstone, lz4, xlate, SPIRV-Tools)
+        run: |
+          STAGE_WORK="$RUNNER_TEMP/pn-pack-work"
+          zsh packer/android/build.sh "$STAGE_WORK" all
+          echo "NX_PACK_STAGE=$STAGE_WORK/stage" >> "$GITHUB_ENV"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Peanuts Native AutoPad APK (arm64-v8a, native packer)
         run: |
           cd app
           chmod +x gradlew
-          ./gradlew assembleRelease -PnxApp=peanuts -PnxPackEngine=fake --no-daemon
+          ./gradlew assembleRelease -PnxApp=peanuts -PnxPackEngine=native -PnxPackStage="$NX_PACK_STAGE" --no-daemon
 
       - name: Locate and upload APK artifact
         run: |
@@ -59,5 +74,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Peanuts-Native-AutoPad-arm64
+          name: Peanuts-Native-AutoPad-FULL-arm64
           path: dist-apk/*.apk
