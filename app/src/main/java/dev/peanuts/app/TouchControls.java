@@ -81,7 +81,7 @@ final class TouchControls extends View implements dev.peanuts.companion.ArrangeS
     private boolean beside = ControllerSettings.BESIDE;   // Touch beside the buttons: off drops a touch on no control instead of giving it to the game's touchscreen
     private final java.util.HashSet<Integer> dropped = new java.util.HashSet<>();   // pointers that go nowhere (the waking touch, a touch beside the buttons)
     private boolean button = true;   // the show / hide button is there (toggleButton): without it the controls are never hidden by it
-    private int mode = MODE_AUTO;   // the "On-screen controls" setting (setMode)
+    private int mode = MODE_OFF;   // the "On-screen controls" setting (setMode)
     private float opacity, scale;
     private boolean roomy;   // the default grows on a large screen (keepOldSize)
     private boolean haptics, fit;   // fit: Fit to screen, everything shrinks on a short screen
@@ -186,7 +186,7 @@ final class TouchControls extends View implements dev.peanuts.companion.ArrangeS
         keepOldSize();
         readPrefs();
         rule.wake(android.os.SystemClock.uptimeMillis());
-        shown = !host || prefs().getBoolean("shown", true);   // the preview shows the controls even when they were hidden in a game
+        shown = !host || prefs().getBoolean("shown", false);   // the preview shows the controls even when they were hidden in a game
         line.setStyle(Paint.Style.STROKE);
         text.setTextAlign(Paint.Align.CENTER);
         text.setFakeBoldText(true);
@@ -299,8 +299,8 @@ final class TouchControls extends View implements dev.peanuts.companion.ArrangeS
     /** Show: Auto (hidden once a controller is used, until it disconnects), On or Off; a game's own when it has one (titleId null: every game's) */
     static int mode(Context c, String titleId) {
         SharedPreferences p = Prefs.open(c, "touch_controls");
-        int m = p.getInt(ControllerSettings.own(p.getAll().keySet(), "mode", titleId), MODE_AUTO);
-        return m >= 0 && m < MODE_NAMES.length ? m : MODE_AUTO;
+        int m = p.getInt(ControllerSettings.own(p.getAll().keySet(), "mode", titleId), MODE_OFF);
+        return m >= 0 && m < MODE_NAMES.length ? m : MODE_OFF;
     }
     /** Each stick's mode as the player reads it, at StickFloat's index (Swipe: the right stick only) */
     static final String[] STICK_NAMES = {"Fixed", "Floating", "Hidden", "Swipe"};
