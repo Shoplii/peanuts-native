@@ -44,8 +44,9 @@ jobs:
 
       - name: Build Peanuts Native AutoPad APK (arm64-v8a)
         run: |
-          chmod +x gradlew || true
-          ./gradlew :app:assembleRelease -PnxApp=peanuts -PnxPackEngine=fake --no-daemon
+          cd app
+          chmod +x gradlew
+          ./gradlew assembleRelease -PnxApp=peanuts -PnxPackEngine=fake --no-daemon
 
       - name: Locate and upload APK artifact
         run: |
